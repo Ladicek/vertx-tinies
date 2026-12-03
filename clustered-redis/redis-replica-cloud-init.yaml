@@ -1,0 +1,14 @@
+#cloud-config
+packages:
+- redis
+write_files:
+- path: /etc/redis/redis.conf
+  defer: true
+  content: |
+    port 6379
+    dir /var/lib/redis
+    appendonly yes
+    protected-mode no
+    replicaof 192.168.1.1 6379
+runcmd:
+- systemctl restart redis

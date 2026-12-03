@@ -1,19 +1,19 @@
 package cz.ladicek.vertx.tiny.duplctx;
 
-import io.vertx.core.AbstractVerticle;
-import io.vertx.core.Promise;
+import io.vertx.core.Future;
+import io.vertx.core.VerticleBase;
 import io.vertx.core.Vertx;
-import io.vertx.core.impl.ContextInternal;
+import io.vertx.core.internal.ContextInternal;
 import io.vertx.ext.web.Router;
 
-public class MainVerticle extends AbstractVerticle {
+public class MainVerticle extends VerticleBase {
     public static void main(String[] args) {
         Vertx vertx = Vertx.vertx();
         vertx.deployVerticle(new MainVerticle());
     }
 
     @Override
-    public void start(Promise<Void> startPromise) {
+    public Future<?> start() {
         Router router = Router.router(vertx);
 
         router.get("/").handler(ctx -> {
@@ -30,12 +30,12 @@ public class MainVerticle extends AbstractVerticle {
             System.out.println("!!! 4 " + Thread.currentThread().getName() + " -> " + describeCurrentContext());
         });
 
-        vertx.createHttpServer()
+        return vertx.createHttpServer()
                 .requestHandler(router)
                 .listen(8080)
-                .onSuccess(server -> {
+                .map(server -> {
                     System.out.println("HTTP server started on port " + server.actualPort());
-                    startPromise.complete();
+                    return server;
                 });
     }
 
@@ -49,7 +49,7 @@ public class MainVerticle extends AbstractVerticle {
 
     private static String describeCurrentContext() {
         ContextInternal ctx = ContextInternal.current();
-        return str(ctx) + " | " + str(ctx.localContextData());
+        return str(ctx);
     }
 
     private static String str(Object obj) {

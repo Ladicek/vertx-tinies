@@ -3,23 +3,22 @@ package cz.ladicek.vertx.tiny.web;
 import io.vertx.core.Vertx;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.codec.BodyCodec;
-import io.vertx.junit5.VertxExtension;
+import io.vertx.junit5.VertxTest;
 import io.vertx.junit5.VertxTestContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@ExtendWith(VertxExtension.class)
+@VertxTest
 public class MainVerticleTest {
     private WebClient client;
 
     @BeforeEach
     void deploy(Vertx vertx, VertxTestContext testContext) {
-        vertx.deployVerticle(new MainVerticle()).onComplete(testContext.succeedingThenComplete());
         client = WebClient.create(vertx);
+        vertx.deployVerticle(new MainVerticle()).onComplete(testContext.succeedingThenComplete());
     }
 
     @AfterEach

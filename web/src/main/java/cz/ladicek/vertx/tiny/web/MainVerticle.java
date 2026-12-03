@@ -1,20 +1,20 @@
 package cz.ladicek.vertx.tiny.web;
 
-import io.vertx.core.AbstractVerticle;
-import io.vertx.core.Promise;
+import io.vertx.core.Future;
+import io.vertx.core.VerticleBase;
 import io.vertx.core.Vertx;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.codec.BodyCodec;
 
-public class MainVerticle extends AbstractVerticle {
+public class MainVerticle extends VerticleBase {
     public static void main(String[] args) {
         Vertx vertx = Vertx.vertx();
         vertx.deployVerticle(new MainVerticle());
     }
 
     @Override
-    public void start(Promise<Void> startPromise) {
+    public Future<?> start() throws Exception {
         Router router = Router.router(vertx);
         WebClient client = WebClient.create(vertx);
 
@@ -31,12 +31,12 @@ public class MainVerticle extends AbstractVerticle {
             ctx.end("Hello " + (name != null ? name : "world"));
         });
 
-        vertx.createHttpServer()
+        return vertx.createHttpServer()
                 .requestHandler(router)
                 .listen(8080)
-                .onSuccess(server -> {
+                .map(server -> {
                     System.out.println("HTTP server started on port " + server.actualPort());
-                    startPromise.complete();
+                    return server;
                 });
     }
 }

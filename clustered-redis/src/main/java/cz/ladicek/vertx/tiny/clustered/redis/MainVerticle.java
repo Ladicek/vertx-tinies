@@ -1,7 +1,7 @@
 package cz.ladicek.vertx.tiny.clustered.redis;
 
-import io.vertx.core.AbstractVerticle;
-import io.vertx.core.Promise;
+import io.vertx.core.Future;
+import io.vertx.core.VerticleBase;
 import io.vertx.core.Vertx;
 import io.vertx.redis.client.Redis;
 import io.vertx.redis.client.RedisAPI;
@@ -10,14 +10,14 @@ import io.vertx.redis.client.RedisOptions;
 
 import java.util.List;
 
-public class MainVerticle extends AbstractVerticle {
+public class MainVerticle extends VerticleBase {
     public static void main(String[] args) {
         Vertx vertx = Vertx.vertx();
         vertx.deployVerticle(new MainVerticle());
     }
 
     @Override
-    public void start(Promise<Void> startPromise) {
+    public Future<?> start() throws Exception {
         Redis redis = Redis.createClient(vertx, new RedisOptions()
                 .setType(RedisClientType.CLUSTER)
                 .setConnectionString("redis://192.168.1.117"));
@@ -36,6 +36,8 @@ public class MainVerticle extends AbstractVerticle {
         call(client, "plugh", 0);
         call(client, "xyzzy", 0);
         call(client, "thud", 0);
+
+        return super.start();
     }
 
     private void call(RedisAPI client, String prefix, int last) {
